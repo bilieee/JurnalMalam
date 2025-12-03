@@ -11,9 +11,9 @@ export default function HomeScreen({ navigation }) {
   const [selectedCategory, setSelectedCategory] = useState('Semua');
 
   // URL GIST KAMU (GANTI DENGAN PUNYAMU)
-  const API_URL = 'https://gist.githubusercontent.com/bilieee/286141541ea8a7a3dd76f7a05239dd91/raw/34dd5a920af0df98c3096154ca0322bc24e3bd15/hantu_data.json'; 
+  const API_URL = 'https://gist.githubusercontent.com/qyraa19/872d310427495560c58c94bdb9f7abd0/raw/e9a7e2f6e6cadbf94e2bc3198c265d86fa7595d4/hantu_data.json'; 
 
-  const categories = ['Semua', 'Jawa', 'Pontianak', 'Indonesia']; // Sesuaikan dengan data JSON kamu
+  const categories = ['Semua', 'Jawa', 'Sumatera', 'Kalimantan', 'Sulawesi']; // Sesuaikan dengan data JSON kamu
 
   useEffect(() => {
     fetchData();
