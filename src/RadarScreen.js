@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, Alert, ActivityIndicator, Image, TouchableOpacity } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import * as Location from 'expo-location';
 
 export default function RadarScreen({ route, navigation }) {
@@ -61,59 +62,77 @@ export default function RadarScreen({ route, navigation }) {
   };
 
   return (
-    <View style={styles.container}>
+    <LinearGradient colors={['#0a0a0a', '#1a1a1a', '#0a0a0a']} style={styles.container}>
+      {/* HEADER */}
+      <LinearGradient colors={['#2a2a2a', '#1a1a1a']} style={styles.header}>
+        <Text style={styles.headerTitle}>📡 RADAR PARANORMAL</Text>
+        <Text style={styles.headerSubtitle}>Deteksi aktivitas entitas terdekat</Text>
+      </LinearGradient>
+
       {/* ANIMASI RADAR SEDERHANA */}
       <View style={styles.radarContainer}>
-        <View style={styles.radarCircle}>
+        <LinearGradient colors={['#003300', '#006600', '#003300']} style={styles.radarCircle}>
           <View style={styles.radarPing} />
-        </View>
+          <View style={styles.radarRing1} />
+          <View style={styles.radarRing2} />
+        </LinearGradient>
         <Text style={styles.statusText}>STATUS: {location ? "SCANNING..." : "INITIALIZING..."}</Text>
+        {location && <Text style={styles.locationText}>📍 Lokasi terdeteksi</Text>}
       </View>
-      
+
       {/* AREA HASIL SCAN */}
       <View style={styles.resultArea}>
         {nearest ? (
-          <View style={{width: '100%', alignItems: 'center'}}>
-            <Text style={styles.warningTitle}>⚠️ SINYAL DITEMUKAN ⚠️</Text>
-            
+          <View style={styles.detectionContainer}>
+            <LinearGradient colors={['#330000', '#660000', '#330000']} style={styles.warningBanner}>
+              <Text style={styles.warningTitle}>⚠️ SINYAL PARANORMAL DITEMUKAN ⚠️</Text>
+              <Text style={styles.warningSubtitle}>Entitas terdeteksi dalam radius</Text>
+            </LinearGradient>
+
             {/* --- INI KARTU HANTU (Sama seperti Home) --- */}
-            <TouchableOpacity 
+            <TouchableOpacity
               style={styles.ghostCard}
               onPress={() => navigation.navigate('Detail', { hantu: nearest })}
             >
               <Image source={{ uri: nearest.gambar_url }} style={styles.cardImage} />
-              
+
               <View style={styles.cardContent}>
-                <Text style={styles.cardName}>{nearest.nama}</Text>
-                <Text style={styles.cardOrigin}>📍 {nearest.asal}</Text>
-                
+                <Text style={styles.cardName}>{nearest.nama || 'Entitas Paranormal'}</Text>
+                <Text style={styles.cardOrigin}>📍 {nearest.asal || 'Lokasi Tidak Diketahui'}</Text>
+
                 {/* Informasi Jarak Spesifik Radar */}
-                <View style={styles.distanceBadge}>
-                  <Text style={styles.distanceText}>{nearest.jarak} KM</Text>
-                </View>
+                <LinearGradient colors={['#cc0000', '#990000']} style={styles.distanceBadge}>
+                  <Text style={styles.distanceText}>📏 {nearest.jarak} KM</Text>
+                </LinearGradient>
               </View>
 
               {/* Ikon Panah Kecil */}
               <Text style={styles.arrowIcon}>›</Text>
             </TouchableOpacity>
 
-            <Text style={styles.instruction}>Ketuk kartu untuk melihat detail entitas.</Text>
+            <Text style={styles.instruction}>👆 Ketuk kartu untuk melihat detail entitas</Text>
           </View>
         ) : (
           <View style={styles.emptyState}>
-             <ActivityIndicator size="small" color="#0f0" />
-             <Text style={styles.emptyText}>Tidak ada aktivitas paranormal...</Text>
+            <View style={styles.emptyIcon}>
+              <Text style={styles.emptyEmoji}>🔍</Text>
+            </View>
+            <Text style={styles.emptyTitle}>Area Bersih</Text>
+            <Text style={styles.emptyText}>Tidak ada aktivitas paranormal terdeteksi</Text>
+            <Text style={styles.emptySubtext}>Radar terus memindai...</Text>
           </View>
         )}
       </View>
-      
+
       {/* Debug Koordinat User (Bisa dihapus kalau mau bersih) */}
       {location && (
-        <Text style={styles.debugLoc}>
-          GPS Kamu: {location.latitude.toFixed(4)}, {location.longitude.toFixed(4)}
-        </Text>
+        <View style={styles.debugContainer}>
+          <Text style={styles.debugLoc}>
+            📍 GPS: {location.latitude.toFixed(4)}, {location.longitude.toFixed(4)}
+          </Text>
+        </View>
       )}
-    </View>
+    </LinearGradient>
   );
 }
 
@@ -122,13 +141,26 @@ const styles = StyleSheet.create({
   
   // Radar UI
   radarContainer: { alignItems: 'center', marginBottom: 30, marginTop: 20 },
-  radarCircle: { width: 100, height: 100, borderRadius: 50, borderWidth: 2, borderColor: '#0f0', justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(0, 255, 0, 0.1)' },
+  radarCircle: { width: 100, height: 100, borderRadius: 50, borderWidth: 2, borderColor: '#0f0', justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(0, 255, 0, 0.1)', padding: 10 },
   radarPing: { width: 10, height: 10, backgroundColor: '#0f0', borderRadius: 5 },
-  statusText: { color: '#0f0', marginTop: 10, letterSpacing: 2, fontWeight: 'bold' },
+  statusText: { color: '#0f0', marginTop: 10, letterSpacing: 2, fontWeight: 'bold', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 10, borderWidth: 1, borderColor: '#0f0' },
 
   // Result Area
   resultArea: { width: '100%', flex: 1, alignItems: 'center' },
-  warningTitle: { color: 'red', fontWeight: 'bold', fontSize: 18, marginBottom: 15, letterSpacing: 1 },
+  warningBanner: {
+    width: '100%',
+    padding: 10,
+    borderRadius: 12,
+    marginBottom: 10,
+    borderWidth: 1,
+    borderColor: 'red',
+    shadowColor: 'red',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  warningTitle: { color: 'red', fontWeight: 'bold', fontSize: 14, marginBottom: 15, letterSpacing: 1 },
 
   // --- STYLE KARTU HANTU (GHOST CARD) ---
   ghostCard: {
