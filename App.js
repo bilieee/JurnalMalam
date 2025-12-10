@@ -31,58 +31,66 @@ const GHOST_IMAGES = [
   require('./assets/jumpscare/unnamed.png'),
 ];
 
+const JUMPSCARE_SOUNDS = [
+  require('./assets/audio/jumpscare/ChicaJumpScare.mp3'),
+  require('./assets/audio/jumpscare/jumpscare-94984.mp3'),
+];
+
 export default function App() {
   const [showJumpScare, setShowJumpScare] = useState(false);
   const [activeImage, setActiveImage] = useState(null);
   const bgMusicRef = useRef(null);
   const timeoutRef = useRef(null);
   
-    const scheduleNextScare = () => {
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+  const scheduleNextScare = () => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
 
-      const randomDelay = Math.floor(Math.random() * (MAX_WAKTU - MIN_WAKTU) + MIN_WAKTU);
+    const randomDelay = Math.floor(Math.random() * (MAX_WAKTU - MIN_WAKTU) + MIN_WAKTU);
 
-      timeoutRef.current = setTimeout(() => {
-        triggerScare();
-      }, randomDelay);
-    };
+    timeoutRef.current = setTimeout(() => {
+      triggerScare();
+    }, randomDelay);
+  };
 
-    const triggerScare = async() => {
-      const randomIndex = Math.floor(Math.random() * GHOST_IMAGES.length);
-      setActiveImage(GHOST_IMAGES[randomIndex]);
+  const triggerScare = async() => {
+    const randomIndex = Math.floor(Math.random() * GHOST_IMAGES.length);
+    setActiveImage(GHOST_IMAGES[randomIndex]);
 
-      setShowJumpScare(true);
+    setShowJumpScare(true);
 
-      const jumpscareSoundObject = await playJumpscareSound();
+    const activeJumpScareSound = await playJumpscareSound();
 
-      setTimeout(() => {
-        setShowJumpScare(false);
+    setTimeout(async() => {
+      setShowJumpScare(false);
 
-        if (jumpscareSoundObject) {
-          try {
-            jumpscareSoundObject.unloadAsync(); 
-          } catch (e) {
-            console.log("Error unloading sound locally:", e);
-          }
+      if (activeJumpScareSound) {
+        try {
+          await activeJumpScareSound.unloadAsync();
+        } catch (e) {
+          console.log("Error unloading sound locally:", e);
         }
-
-      scheduleNextScare();
-      }, DURASI_MUNCUL);
-    };
-
-    const playJumpscareSound = async () => {
-      try {
-        const { sound: newSound } = await Audio.Sound.createAsync(
-          require('./assets/audio/jumpscare/jumpscare-94984.mp3'),
-          { shouldPlay: true }
-        );
-        
-        return newSound;
-      } catch (e) {
-        console.log('Gagal memutar suara jumpscare:', e);
-        return null;
       }
-    };
+
+    scheduleNextScare();
+    }, DURASI_MUNCUL);
+  };
+
+  const playJumpscareSound = async () => {
+    try {
+      const randomIndex = Math.floor(Math.random() * JUMPSCARE_SOUNDS.length);
+      const selectedSound = JUMPSCARE_SOUNDS[randomIndex];
+
+      const soundObject = new Audio.Sound();
+      await soundObject.loadAsync(selectedSound);
+      await soundObject.playAsync();
+         
+      return soundObject;
+
+    } catch (e) {
+      console.error("Gagal memutar jumpscare sound:", e);
+      return null;
+    }
+  };
 
     // const stopJumpscareSound = async () => {
     //   if (!sound) return;
@@ -96,18 +104,18 @@ export default function App() {
     //   }
     // };
 
-    const playBgMusic = async () => {
-      try {
-        const bgSound = new Audio.Sound();
-        await bgSound.loadAsync(require('./assets/audio/soundscape/forest-jungle-nature-dark-atmo-6154.mp3'));
-        await bgSound.setIsLoopingAsync(true);
-        await bgSound.setVolumeAsync(0.3);
-        await bgSound.playAsync();
-        return bgSound;
-      } catch (e) {
-        console.log('Gagal memutar BGM:', e);
-        return null;
-      }
+  const playBgMusic = async () => {
+    try {
+      const bgSound = new Audio.Sound();
+      await bgSound.loadAsync(require('./assets/audio/soundscape/forest-jungle-nature-dark-atmo-6154.mp3'));
+      await bgSound.setIsLoopingAsync(true);
+      await bgSound.setVolumeAsync(0.3);
+      await bgSound.playAsync();
+      return bgSound;
+    } catch (e) {
+      console.log('Gagal memutar BGM:', e);
+      return null;
+    }
   };
 
   useEffect(() => {
