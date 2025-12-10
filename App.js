@@ -34,23 +34,12 @@ const GHOST_IMAGES = [
 export default function App() {
   const [showJumpScare, setShowJumpScare] = useState(false);
   const [activeImage, setActiveImage] = useState(null);
-  const [sound, setSound] = useState(null);
+  const bgMusicRef = useRef(null);
   const timeoutRef = useRef(null);
-
-  useEffect(() => {
-    // Commented out music functionality to prevent errors
-    // let bgSound = new Audio.Sound();
-
-    // const playBgMusic = async () => {
-    //   try {
-    //     await bgSound.loadAsync(require('./assets/music/bgm_horor.mp3'));
-    //     await bgSound.setIsLoopingAsync(true);
-    //     await bgSound.setVolumeAsync(0.3);
-    //     await bgSound.playAsync();
-    //   } catch (e) { console.log(e); }
-    // };
-
+  
     const scheduleNextScare = () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+
       const randomDelay = Math.floor(Math.random() * (MAX_WAKTU - MIN_WAKTU) + MIN_WAKTU);
 
       timeoutRef.current = setTimeout(() => {
@@ -58,31 +47,88 @@ export default function App() {
       }, randomDelay);
     };
 
-    const triggerScare = async () => {
+    const triggerScare = async() => {
       const randomIndex = Math.floor(Math.random() * GHOST_IMAGES.length);
       setActiveImage(GHOST_IMAGES[randomIndex]);
 
       setShowJumpScare(true);
-      await playJumpscareSound();
+
+      const jumpscareSoundObject = await playJumpscareSound();
 
       setTimeout(() => {
         setShowJumpScare(false);
-        stopJumpscareSound();
-        scheduleNextScare();
+
+        if (jumpscareSoundObject) {
+          try {
+            jumpscareSoundObject.unloadAsync(); 
+          } catch (e) {
+            console.log("Error unloading sound locally:", e);
+          }
+        }
+
+      scheduleNextScare();
       }, DURASI_MUNCUL);
     };
 
-    // playBgMusic();
-    scheduleNextScare();
-
-    return () => {
-      // bgSound.unloadAsync();
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
-      if (sound) {
-        sound.unloadAsync();
+    const playJumpscareSound = async () => {
+      try {
+        const { sound: newSound } = await Audio.Sound.createAsync(
+          require('./assets/audio/jumpscare/jumpscare-94984.mp3'),
+          { shouldPlay: true }
+        );
+        
+        return newSound;
+      } catch (e) {
+        console.log('Gagal memutar suara jumpscare:', e);
+        return null;
       }
     };
-  }, [sound]);
+
+    // const stopJumpscareSound = async () => {
+    //   if (!sound) return;
+      
+    //   try {
+    //     await sound.stopAsync();
+    //     await sound.unloadAsync();
+    //     setSound(null);
+    //   } catch (e) {
+    //     console.log("Error stopping jumpscare sound:", e);
+    //   }
+    // };
+
+    const playBgMusic = async () => {
+      try {
+        const bgSound = new Audio.Sound();
+        await bgSound.loadAsync(require('./assets/audio/soundscape/forest-jungle-nature-dark-atmo-6154.mp3'));
+        await bgSound.setIsLoopingAsync(true);
+        await bgSound.setVolumeAsync(0.3);
+        await bgSound.playAsync();
+        return bgSound;
+      } catch (e) {
+        console.log('Gagal memutar BGM:', e);
+        return null;
+      }
+  };
+
+  useEffect(() => {
+    // let bgMusic = null;
+  
+    const initialize = async () => {
+      const bgSoundObject = await playBgMusic();
+      bgMusicRef.current = bgSoundObject;
+
+       scheduleNextScare();
+    };
+
+    initialize();
+
+    return () => {
+      if (bgMusicRef.current) {
+        bgMusicRef.current.unloadAsync();
+      }
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
+  }, []);
 
   return (
     <NavigationContainer>
@@ -153,7 +199,6 @@ const styles = StyleSheet.create({
     width: width * 0.8, 
     height: height * 0.8,
     // OPACITY: Membuat hantu jadi transparan (0.1 samar bgt - 1.0 jelas bgt)
-    // Coba set di 0.3 sampai 0.5 agar terlihat seperti "bayangan"
     opacity: 0.4, 
   }
 });
